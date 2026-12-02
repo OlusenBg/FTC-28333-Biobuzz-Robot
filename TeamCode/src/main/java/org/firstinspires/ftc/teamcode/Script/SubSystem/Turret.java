@@ -2,16 +2,18 @@ package org.firstinspires.ftc.teamcode.Script.SubSystem;
 
 public class Turret {
     private final ROBOT robot;
-    double POSITION_START = 0.0;     // TODO replace this with the actual start position
-    double POSITION_END = 1.0;       // TODO replace this with the actual end position
+
+    double position = 0.5;
 
     public Turret(ROBOT robot) {this.robot = robot;}
     public void turret_Left(){
-        robot.turret_1.setPosition(POSITION_START);
-        robot.turret_2.setPosition(POSITION_START);
+        position += 0.1;
+        robot.turret_1.setPosition(position);
+        robot.turret_2.setPosition(position);
     }
     public void turret_Right(){
-        robot.turret_1.setPosition(POSITION_END);
-        robot.turret_2.setPosition(POSITION_END);
+        position -= 0.1;
+        robot.turret_1.setPosition(position);
+        robot.turret_2.setPosition(position);
     }
 }

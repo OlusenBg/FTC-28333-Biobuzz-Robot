@@ -4,16 +4,17 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 public class Shooter {
+
     private final ROBOT robot;
 
     // 1. PID Values
-    public double P = 0.1;
+    public double P = 40.0;
     public double I = 0.0;
-    public double D = 0.001;
-    public double F = 0.0;
+    public double D = 1.0;
+    public double F = 2.0;
 
     // 2. Target Speed
-    public double TARGET_VELOCITY = 1150.0;
+    public double TARGET_VELOCITY = 2175.0;
 
     public Shooter(ROBOT robot) {
         this.robot = robot;

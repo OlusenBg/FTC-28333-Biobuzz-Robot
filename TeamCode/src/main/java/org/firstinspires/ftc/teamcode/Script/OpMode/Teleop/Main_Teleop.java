@@ -26,8 +26,7 @@ public class Main_Teleop extends LinearOpMode {
         ROBOT robot = new ROBOT();
         robot.init(hardwareMap);
         Drivetrain drivetrain = new Drivetrain(robot);
-        Intake intake1 = new Intake(robot);
-        Intake intake2 = new Intake(robot);
+        Intake intake = new Intake(robot);
         Shooter shooter = new Shooter(robot);
         Stopper stopper = new Stopper(robot);
         Turret turret = new Turret(robot);
@@ -78,16 +77,16 @@ public class Main_Teleop extends LinearOpMode {
             // 3. Intake Control & State Tracker
             String intakeState;
             if (gamepad1.left_bumper) {
-                intake1.intake1_On();
-                intake2.intake2_On();
+                intake.intake1_On();
+                intake.intake2_On();
                 intakeState = "INTAKING (IN)";
             } else if (gamepad1.b) {
-                intake1.intake_Reverse();
-                intake2.intake_Reverse();
+                intake.intake_Reverse();
+                intake.intake_Reverse();
                 intakeState = "REVERSING (OUT)";
             } else {
-                intake1.intake1_Off();
-                intake2.intake2_off();
+                intake.intake1_Off();
+                intake.intake2_off();
                 intakeState = "OFF";
             }
 
@@ -102,16 +101,14 @@ public class Main_Teleop extends LinearOpMode {
             // --- 5. Combined Shooter Control (R2 Variable + Y Toggle) ---
 
             // A. Handle Y Toggle detection
-            if (gamepad1.y && !lastYState){
+            if (gamepad1.x && !lastYState){
                 shooterToggled = !shooterToggled;
             }
-            lastYState = gamepad1.y;
+            lastYState = gamepad1.x;
 
             // B. Apply Motor Output Priority
-            if (gamepad1.right_trigger > 0.1){
-                // 1. Trigger priority when squeezed
-                shooter.setShooterSpeed(gamepad1.right_trigger);
-            } else if (shooterToggled) {
+
+            if (shooterToggled) {
                 // 2. Otherwise, if Y toggled is ON, run at full speed
                 shooter.shooter_On();
             } else {

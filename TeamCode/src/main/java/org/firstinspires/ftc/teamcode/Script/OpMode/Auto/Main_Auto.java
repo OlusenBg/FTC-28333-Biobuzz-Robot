@@ -41,12 +41,12 @@ public class Main_Auto extends LinearOpMode {
             // 2. Spin up the shooter and wait for it to reach speed
             shooter.shooter_On();
             long shooterStart = System.currentTimeMillis();
-            while (opModeIsActive() && !shooter.isReadyToShoot()
+           /* while (opModeIsActive() && !shooter.isReadyToShoot()
                     && System.currentTimeMillis() - shooterStart < 3000) {
                 telemetry.addData("Shooter Velocity", shooter.getVelocity());
                 telemetry.update();
             }
-
+*/
             // 3. Release the stopper to fire, then stop everything
             stopper.stopper_Off();
             sleep(1500);

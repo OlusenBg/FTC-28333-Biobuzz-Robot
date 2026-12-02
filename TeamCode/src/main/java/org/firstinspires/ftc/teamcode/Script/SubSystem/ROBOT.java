@@ -28,7 +28,7 @@ public class ROBOT {
         //        -SHOOTER-          //
         // ######################### //
         shooter = hwMap.get(DcMotorEx.class, "Shooter_M");                                // Control Hub Configuration name (To link it)
-        shooter.setDirection(DcMotor.Direction.FORWARD);                                            // Direction
+        shooter.setDirection(DcMotor.Direction.REVERSE);                                            // Direction
         shooter.setPower(0);                                                                        // Set the Speed of the Motor
         shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);                              // Brake when idling or let spin (Break takes more  energy)
         shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);                                       // Encoders won't generally be used because we use odometry points
