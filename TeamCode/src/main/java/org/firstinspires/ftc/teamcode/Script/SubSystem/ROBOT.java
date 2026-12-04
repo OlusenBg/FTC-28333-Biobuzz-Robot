@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 public class ROBOT {
 
@@ -22,7 +23,13 @@ public class ROBOT {
     public Servo stopper;
     public Servo adjustable_Hood;
 
+    public VoltageSensor voltageSensor;   // Battery voltage (used by the shooter PIDF); may be null
+
     public void init(HardwareMap hwMap) {
+
+        if (hwMap.voltageSensor.iterator().hasNext()) {
+            voltageSensor = hwMap.voltageSensor.iterator().next();
+        }
 
         // ######################### //
         //        -SHOOTER-          //
