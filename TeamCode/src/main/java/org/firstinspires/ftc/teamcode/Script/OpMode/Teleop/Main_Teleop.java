@@ -208,6 +208,7 @@ public class Main_Teleop extends LinearOpMode {
             telemetry.addLine("\n=== SYSTEM HEALTH ===");
             telemetry.addData("Loop Time", "%.1f ms (%.0f Hz)", loopMs, 1000.0 / Math.max(1, loopMs));
 
+
             telemetry.update();
         }
     }
