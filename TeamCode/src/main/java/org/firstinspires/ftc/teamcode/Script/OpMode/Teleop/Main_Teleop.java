@@ -4,6 +4,8 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.Script.SubSystem.Drivetrain;
 import org.firstinspires.ftc.teamcode.Script.SubSystem.Intake;
 import org.firstinspires.ftc.teamcode.Script.SubSystem.ROBOT;
@@ -19,7 +21,8 @@ import org.firstinspires.ftc.teamcode.Script.SubSystem.Turret;
  *  B (hold)            : Intake OUT (reverse)
  *  Right Bumper        : Stopper toggle (ON = blocking)
  *  X                   : Shooter toggle
- *  D-Pad Left / Right  : Turret left / right
+ *  D-Pad Left / Right  : Turret left / right (manual mode only)
+ *  Y                   : Turret mode toggle (MANUAL / AUTO AIM)
  * ================================================================
  */
 @TeleOp(name = "Main TeleOp", group = "TeleOp")
@@ -32,10 +35,12 @@ public class Main_Teleop extends LinearOpMode {
     // --- Toggle States ---
     private boolean shooterToggled = false;
     private boolean stopperToggled = false;
+    private boolean autoAimToggled = false;
 
     // --- Previous Button States (for toggle edge detection) ---
     private boolean lastShooterButton = false;
     private boolean lastStopperButton = false;
+    private boolean lastAutoAimButton = false;
 
     @Override
     public void runOpMode() {
@@ -119,12 +124,34 @@ public class Main_Teleop extends LinearOpMode {
             // ######################### //
             // 4. Turret Control         //
             // ######################### //
-            // TODO: Re-enable once turret_Left() / turret_Right() exist in Turret.java
-            // if (gamepad1.dpad_left) {
-            //     turret.turret_Left();
-            // } else if (gamepad1.dpad_right) {
-            //     turret.turret_Right();
-            // }
+            // A. Robot pose from the Pinpoint (field x, y in inches, heading in radians)
+            double robotX = 0, robotY = 0, robotHeading = 0;
+            boolean poseAvailable = robot.pinpoint != null;
+            if (poseAvailable) {
+                robot.pinpoint.update();
+                robotX = robot.pinpoint.getPosX(DistanceUnit.INCH);
+                robotY = robot.pinpoint.getPosY(DistanceUnit.INCH);
+                robotHeading = robot.pinpoint.getHeading(AngleUnit.RADIANS);
+            }
+
+            // B. Mode toggle (Auto Aim needs the Pinpoint, otherwise stay manual)
+            if (gamepad1.y && !lastAutoAimButton) {
+                autoAimToggled = !autoAimToggled;
+            }
+            lastAutoAimButton = gamepad1.y;
+            turret.setAutoAim(autoAimToggled && poseAvailable);
+
+            // C. Update first (aims in auto mode, keeps the timing for manual mode)
+            turret.update(robotX, robotY, robotHeading);
+
+            // D. Manual buttons (ignored while in auto aim)
+            if (gamepad1.dpad_left) {
+                turret.turret_Left();
+            } else if (gamepad1.dpad_right) {
+                turret.turret_Right();
+            }
+
+            String turretState = turret.isAutoAim() ? "AUTO AIM -> " + turret.getTargetGoal() : "MANUAL";
 
 
             // ######################### //
@@ -163,6 +190,13 @@ public class Main_Teleop extends LinearOpMode {
             telemetry.addData("Intake Status", intakeState);
             telemetry.addData("Stopper Status", stopperState);
             telemetry.addData("Shooter Status", shooterState);
+            telemetry.addData("Turret Mode", turretState);
+            telemetry.addData("Turret Angle", "%.1f deg (pos %.3f)", turret.getAngleDeg(), turret.getPosition());
+            if (poseAvailable) {
+                telemetry.addData("Robot Pose", "x %.1f  y %.1f  h %.1f deg", robotX, robotY, Math.toDegrees(robotHeading));
+            } else {
+                telemetry.addData("Robot Pose", "No Pinpoint found (auto aim disabled)");
+            }
             telemetry.addData("Shooter Velocity", "%.0f / %.0f (Ready: %b)",
                     shooter.getVelocity(), shooter.TARGET_VELOCITY, shooter.isReadyToShoot());
             if (batterySensor != null) {
