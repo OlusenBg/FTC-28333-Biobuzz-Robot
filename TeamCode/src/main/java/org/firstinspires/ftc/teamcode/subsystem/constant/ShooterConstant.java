@@ -1,7 +1,7 @@
-package org.firstinspires.ftc.teamcode.Script.SubSystem;
+package org.firstinspires.ftc.teamcode.subsystem.constant;
 
 /**
- * Gains for the shooter PIDF controller.
+ * Gains for the shooter PIDF controller (org.firstinspires.ftc.teamcode.math.PIDFController).
  * Error is in RPM and the output is motor power (-1..1).
  * NOTE: these are STARTING GUESSES, they must be tuned on the real robot.
  */

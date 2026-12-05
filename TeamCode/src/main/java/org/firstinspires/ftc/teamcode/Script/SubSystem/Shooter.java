@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.Script.SubSystem;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
+import org.firstinspires.ftc.teamcode.math.PIDFController;
 
 public class Shooter {
 
@@ -10,7 +11,7 @@ public class Shooter {
     private final PIDFController pidf = new PIDFController();
 
     // Target Speed (ticks/second, same unit as getVelocity())
-    public double TARGET_VELOCITY = 1850.0;
+    public double TARGET_VELOCITY = 1700.0;
 
     private double batteryVoltage = Double.NaN;
 

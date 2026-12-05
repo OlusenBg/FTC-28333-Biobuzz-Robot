@@ -1,11 +1,11 @@
-package org.firstinspires.ftc.teamcode.Script.SubSystem;
+package org.firstinspires.ftc.teamcode.math;
 
-import static org.firstinspires.ftc.teamcode.Script.SubSystem.ShooterConstant.kD;
-import static org.firstinspires.ftc.teamcode.Script.SubSystem.ShooterConstant.kF;
-import static org.firstinspires.ftc.teamcode.Script.SubSystem.ShooterConstant.kI;
-import static org.firstinspires.ftc.teamcode.Script.SubSystem.ShooterConstant.kP;
-import static org.firstinspires.ftc.teamcode.Script.SubSystem.ShooterConstant.kS;
-import static org.firstinspires.ftc.teamcode.Script.SubSystem.ShooterConstant.nominalVoltage;
+import static org.firstinspires.ftc.teamcode.subsystem.constant.ShooterConstant.kD;
+import static org.firstinspires.ftc.teamcode.subsystem.constant.ShooterConstant.kF;
+import static org.firstinspires.ftc.teamcode.subsystem.constant.ShooterConstant.kI;
+import static org.firstinspires.ftc.teamcode.subsystem.constant.ShooterConstant.kP;
+import static org.firstinspires.ftc.teamcode.subsystem.constant.ShooterConstant.kS;
+import static org.firstinspires.ftc.teamcode.subsystem.constant.ShooterConstant.nominalVoltage;
 
 public class PIDFController {
 
@@ -56,7 +56,6 @@ public class PIDFController {
                                 + kF * target
                                 + kS * Math.signum(target)) * voltageScale;
 
-                // Anti-windup: only keep integrating if the output isn't saturated
                 if ((candidateOutput <= 1 || error < 0)
                         && (candidateOutput >= -1 || error > 0)) {
                     integral = candidateIntegral;

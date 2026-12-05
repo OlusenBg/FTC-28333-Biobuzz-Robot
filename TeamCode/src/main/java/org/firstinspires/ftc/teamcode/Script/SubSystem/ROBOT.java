@@ -4,9 +4,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
-import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 
@@ -30,7 +28,6 @@ public class ROBOT {
     public Servo stopper;
     public Servo adjustable_Hood;
 
-    public IMU imu;                       // Control Hub built-in IMU (robot heading)
     public GoBildaPinpointDriver pinpoint; // Odometry computer (field x, y, heading); null if not found in the config
 
     public VoltageSensor voltageSensor;   // Battery voltage (used by the shooter PIDF); may be null
@@ -118,18 +115,9 @@ public class ROBOT {
         turret_2.setPosition(0.0);
 
         // ######################### //
-        //        -IMU (Heading)-    //
-        // ######################### //
-        imu = hwMap.get(IMU.class, "imu");                                                          // Default name of the Control Hub's built-in IMU
-        imu.initialize(new IMU.Parameters(new RevHubOrientationOnRobot(
-                RevHubOrientationOnRobot.LogoFacingDirection.UP,                                    // TODO: set to the way the REV logo really faces on the robot
-                RevHubOrientationOnRobot.UsbFacingDirection.FORWARD)));                             // TODO: set to the way the USB port really points on the robot
-        imu.resetYaw();                                                                             // Current direction = 0 degrees
-
-        // ######################### //
         //        -PINPOINT-         //
         // ######################### //
-        pinpoint = hwMap.tryGet(GoBildaPinpointDriver.class, "pinpoint");                           // TODO: must match the Pinpoint name in the Control Hub configuration
+        pinpoint = hwMap.tryGet(GoBildaPinpointDriver.class, "pinpoint");                           // Must match the Pinpoint name in the Control Hub configuration
         if (pinpoint != null) {                                                                     // Not found = null, the turret then stays in manual mode instead of crashing
             pinpoint.setOffsets(0.0, 0.0, DistanceUnit.MM);                                         // TODO: measure the X (forward) / Y (left) pod offsets from the robot center
             pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD); // TODO: swing arm pod? use goBILDA_SWINGARM_POD

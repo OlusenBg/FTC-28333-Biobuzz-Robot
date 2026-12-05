@@ -22,7 +22,7 @@ public class Turret {
     public static double GEAR_RATIO = 0.8333;           // Turret degrees per servo degree
     public static double FORWARD_POSITION = 0.5;        // TODO: servo position where the turret faces the front of the robot
     public static double SERVO_DIRECTION = 1.0;         // TODO: set to -1.0 if "left" moves the turret to the right
-    public static double MANUAL_SPEED = 1.0;            // Servo position units per second in manual mode (0.4 = full range in 2.5 s)
+    public static double MANUAL_SPEED = 0.8;            // Servo position units per second in manual mode (0.4 = full range in 2.5 s)
 
     // ######################### //
     //        -GOALS-            //

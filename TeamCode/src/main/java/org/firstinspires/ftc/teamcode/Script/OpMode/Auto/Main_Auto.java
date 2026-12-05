@@ -3,10 +3,14 @@ package org.firstinspires.ftc.teamcode.Script.OpMode.Auto;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.teamcode.Script.SubSystem.Drivetrain;
 import org.firstinspires.ftc.teamcode.Script.SubSystem.Intake;
 import org.firstinspires.ftc.teamcode.Script.SubSystem.ROBOT;
 import org.firstinspires.ftc.teamcode.Script.SubSystem.Shooter;
+import org.firstinspires.ftc.teamcode.Script.SubSystem.StartPosition;
 import org.firstinspires.ftc.teamcode.Script.SubSystem.Stopper;
 
 // NOTE: Pedro Pathing path-following is NOT set up yet (Constants.create()
@@ -27,10 +31,30 @@ public class Main_Auto extends LinearOpMode {
         Shooter shooter = new Shooter(robot);
         Stopper stopper = new Stopper(robot);
 
-        telemetry.addData("Status", "Initialized & Ready (timed autonomous, no path following)");
-        telemetry.update();
+        // ######################### //
+        //   -START POSITION SELECT-  //
+        // ######################### //
+        // A = Blue 1 | X = Blue 2 | B = Red 1 | Y = Red 2
+        StartPosition startPosition = null;
+        while (!isStarted() && !isStopRequested()) {
+            if (gamepad1.a) startPosition = StartPosition.BLUE_1;
+            if (gamepad1.x) startPosition = StartPosition.BLUE_2;
+            if (gamepad1.b) startPosition = StartPosition.RED_1;
+            if (gamepad1.y) startPosition = StartPosition.RED_2;
 
-        waitForStart();
+            telemetry.addData("Status", "Initialized & Ready (timed autonomous, no path following)");
+            telemetry.addLine("Select start: A = Blue 1 | X = Blue 2 | B = Red 1 | Y = Red 2");
+            telemetry.addData("Start Position", startPosition == null ? "NOT SELECTED (using default pose!)" : startPosition.label);
+            telemetry.update();
+        }
+        if (isStopRequested()) return;
+
+        // Tell the Pinpoint where the robot really is on the field
+        if (startPosition != null && robot.pinpoint != null) {
+            robot.pinpoint.setPosition(new Pose2D(DistanceUnit.INCH,
+                    startPosition.x, startPosition.y, AngleUnit.DEGREES, startPosition.headingDeg));
+        }
+
         if (opModeIsActive()) {
 
             // 1. Drive forward for 1 second
@@ -49,7 +73,10 @@ public class Main_Auto extends LinearOpMode {
 */
             // 3. Release the stopper to fire, then stop everything
             stopper.stopper_Off();
-            sleep(1500);
+            long fireStart = System.currentTimeMillis();
+            while (opModeIsActive() && System.currentTimeMillis() - fireStart < 1500) {
+                shooter.shooter_On();                                                               // The PIDF has to be called every loop to keep regulating
+            }
 
             shooter.shooter_Off();
             stopper.stopper_On();
