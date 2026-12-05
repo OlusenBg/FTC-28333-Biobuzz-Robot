@@ -145,9 +145,9 @@ public class Main_Teleop extends LinearOpMode {
             turret.update(robotX, robotY, robotHeading);
 
             // D. Manual buttons (ignored while in auto aim)
-            if (gamepad1.dpad_left) {
+            if (gamepad2.dpad_left) {
                 turret.turret_Left();
-            } else if (gamepad1.dpad_right) {
+            } else if (gamepad2.dpad_right) {
                 turret.turret_Right();
             }
 
