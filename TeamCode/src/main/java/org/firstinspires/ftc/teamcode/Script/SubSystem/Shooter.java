@@ -10,7 +10,7 @@ public class Shooter {
     private final PIDFController pidf = new PIDFController();
 
     // Target Speed (ticks/second, same unit as getVelocity())
-    public double TARGET_VELOCITY = 2175.0;
+    public double TARGET_VELOCITY = 2000.0;
 
     private double batteryVoltage = Double.NaN;
 
