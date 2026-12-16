@@ -11,7 +11,7 @@ public enum StartPosition {
     //          label           x       y             heading
     BLUE_1("Blue 1", 72.0, 72.0, 0.0),     // TODO
     BLUE_2("Blue 2", 72.0, 72.0, 0.0),     // TODO
-    RED_1("Red 1",   72.0, 72.0, 0.0),     // TODO
+    RED_1("Red 1",   56.0, 8.0, 0.0),     // TODO
     RED_2("Red 2",   72.0, 72.0, 0.0);     // TODO
 
     public final String label;

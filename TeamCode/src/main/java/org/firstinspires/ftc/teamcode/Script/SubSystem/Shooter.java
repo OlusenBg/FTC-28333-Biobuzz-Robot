@@ -7,7 +7,7 @@ public class Shooter {
 
     private static final double TICKS_PER_REVOLUTION = 28.0;
 
-    private final ROBOT robot;
+    private final ROBOT robot; 
     private final PIDFController pidf = new PIDFController();
 
     // Target Speed (ticks/second, same unit as getVelocity())
