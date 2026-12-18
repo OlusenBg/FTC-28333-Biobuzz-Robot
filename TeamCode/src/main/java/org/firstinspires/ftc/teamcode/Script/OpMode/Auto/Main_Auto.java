@@ -7,6 +7,7 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.Script.SubSystem.Drivetrain;
@@ -23,10 +24,16 @@ public class Main_Auto extends LinearOpMode {
     private ElapsedTime stateTimer = new ElapsedTime();
     private int pathState = 0;
 
+    Pose startPosition;
+    Pose flower1;
+    Pose shoot1;
+    Pose endPosition;
+
     // Poses (Pedro 3 uses radians by default in new Pose(x, y, heading))
     Pose start1Red = new Pose(56, 8, Math.toRadians(90));
-    Pose flower1 = new Pose(8, 47, Math.toRadians(180));
-
+    Pose flower1Red = new Pose(8, 47, Math.toRadians(180));
+    Pose shoot1Red = new Pose(55,120,Math.toRadians(270));
+    Pose endPosRed = new Pose(14,120,Math.toRadians(270));
     @Override
     public void runOpMode() {
         ROBOT robot = new ROBOT();
@@ -39,9 +46,12 @@ public class Main_Auto extends LinearOpMode {
 
         // 1. Initialize Follower (requires Constants.create() to be tuned first)
         follower = Constants.create(hardwareMap);
-
-        // 2. Start Position Selection (default to start1Red so it is never null)
-        Pose startPosition = start1Red;
+        if (gamepad1.a) { // makes sure the poses are right
+            startPosition = start1Red;
+            flower1 = flower1Red;
+            shoot1 = shoot1Red;
+            endPosition = endPosRed;
+        }
         while (!isStarted() && !isStopRequested()) {
             if (gamepad1.b) startPosition = start1Red;
 
@@ -63,8 +73,6 @@ public class Main_Auto extends LinearOpMode {
 
             switch (pathState) {
                 case 0:
-                    // Turn on intake AND start driving to flower1 at the same time
-                    // Replace intake.on() with your actual Intake method name
 
                     shooter.shooter_On();
                     if (!follower.isBusy() && stateTimer.seconds() > 0.1){
@@ -73,6 +81,8 @@ public class Main_Auto extends LinearOpMode {
                         intake.intake1_On();
                     }
                     if (!follower.isBusy() && stateTimer.seconds() > 1){
+                        intake.intake2_off();
+                        intake.intake1_Off();
                         follower.follow(getStraightLine(startPosition, flower1));
                         setPathState(1);
                     }
@@ -88,18 +98,37 @@ public class Main_Auto extends LinearOpMode {
                             intake.intake1_On();
                         }
                         if (stateTimer.seconds() > 3){
+                            stopper.stopper_Off();
+                            intake.intake2_off();
+                            intake.intake1_Off();
+                            follower.follow(getStraightLine(flower1, shoot1));
                             setPathState(2);
+
                         }
                     } else if (follower.isBusy()) {
                         // Reset timer while still driving so the 0.25s dwell starts upon arrival
                         stateTimer.reset();
                     }
+
+                    break;
+                case 2:
+                    if (!follower.isBusy()){
+                        if (stateTimer.seconds() > 4){
+                            intake.intake1_On();
+                            intake.intake2_On();
+                        }
+                        if (stateTimer.seconds() > 5){
+                            follower.follow(getStraightLine(shoot1,endPosition));
+                            setPathState(3);
+                        }
+
+                    }
+                    else if (follower.isBusy()){
+                        stateTimer.reset();
+                    }
                     break;
 
-                case 2:
-                    // Next path (e.g., drive to shoot/score)
-                    // follower.follow(getStraightLine(flower1, scorePose));
-                    // setPathState(3);
+                case 3:
                     break;
             }
 
